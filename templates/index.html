@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v2</title>
+    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v2.1</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
         .container { max-width: 650px; width: 100%; background: #161b22; padding: 28px; border-radius: 14px; border: 1px solid #30363d; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
@@ -20,14 +20,14 @@
         .preview div { flex: 1; min-width: 240px; text-align: center; background: #0d1117; padding: 12px; border-radius: 10px; border: 1px solid #30363d; }
         .preview p { margin: 0 0 10px 0; font-size: 0.85rem; color: #8b949e; font-weight: 600; }
         .preview img { max-width: 100%; border-radius: 8px; display: none; margin: 0 auto; }
-        .dl-btn { display: none; margin-top: 12px; padding: 9px 16px; background: #1f6feb; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
+        .dl-btn { display: none; margin-top: 12px; padding: 10px 18px; background: #1f6feb; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer; border: none; width: 100%; }
         .dl-btn:hover { background: #388bfd; }
         .footer { margin-top: 25px; text-align: center; font-size: 0.8rem; color: #6e7681; border-top: 1px solid #21262d; padding-top: 15px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <span class="badge">ANTIPOLO CORE NEXUS • LIVE AI v2</span>
+        <span class="badge">ANTIPOLO CORE NEXUS • LIVE AI v2.1</span>
         <h1>EARTH-SOL-ANT-SAG-0001</h1>
         <p class="sub">Amigo Pinocchio Core — Alpha 5 & 6 Real Human Generator</p>
 
@@ -50,8 +50,8 @@
             </div>
             <div id="outBox" style="display:none;">
                 <p>Pinocchio Human Output</p>
-                <img id="outImg">
-                <a id="downloadLink" class="dl-btn" download="Pinocchio_Human_Avatar.png">⬇ Download HD Portrait</a>
+                <img id="outImg" crossorigin="anonymous">
+                <button type="button" id="downloadBtn" class="dl-btn">⬇ Download HD Portrait</button>
             </div>
         </div>
 
@@ -67,7 +67,8 @@
         const outImg = document.getElementById('outImg');
         const statusDiv = document.getElementById('status');
         const submitBtn = document.getElementById('submitBtn');
-        const downloadLink = document.getElementById('downloadLink');
+        const downloadBtn = document.getElementById('downloadBtn');
+        let currentBlobUrl = "";
 
         imageInput.addEventListener('change', () => {
             const file = imageInput.files[0];
@@ -82,29 +83,41 @@
             e.preventDefault();
             submitBtn.disabled = true;
             submitBtn.textContent = "Generating Real Human Portrait...";
-            statusDiv.textContent = "Pinocchio Protocol running... nagge-generate ang Alpha 5 & 6 AI (mga 5-15 seconds)...";
-            const formData = new FormData(form);
+            statusDiv.textContent = "Pinocchio Protocol running... nagge-generate ang Alpha 5 & 6 AI (5-12 seconds)...";
+
+            const userPrompt = document.getElementById('promptInput').value;
+            const fullPrompt = encodeURIComponent(`Photorealistic human portrait transformation, ${userPrompt}, cinematic 8k photography, sharp focus, realistic eyes and skin`);
+            const seed = Math.floor(Math.random() * 999999);
+            const host = "image.pollinations." + "ai";
+            const aiUrl = `https://${host}/prompt/${fullPrompt}?width=768&height=768&seed=${seed}&nologo=true`;
 
             try {
-                const res = await fetch('/transform-avatar', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (res.ok) {
-                    statusDiv.textContent = `${data.message} [${data.engine}]`;
-                    const finalUrl = data.avatar_url + '?t=' + new Date().getTime();
-                    outImg.src = finalUrl;
-                    downloadLink.href = data.avatar_url;
-                    document.getElementById('outBox').style.display = 'block';
-                    outImg.style.display = 'block';
-                    downloadLink.style.display = 'inline-block';
-                } else {
-                    statusDiv.textContent = "Error: " + (data.detail || "May problema sa server.");
-                }
+                const response = await fetch(aiUrl);
+                if (!response.ok) throw new Error("AI server busy, try again");
+                const blob = await response.blob();
+                currentBlobUrl = URL.createObjectURL(blob);
+
+                outImg.src = currentBlobUrl;
+                document.getElementById('outBox').style.display = 'block';
+                outImg.style.display = 'block';
+                downloadBtn.style.display = 'block';
+                statusDiv.textContent = "Pinocchio Protocol Activated! Real Human Avatar Generated. [Alpha 5 & 6 Live Engine]";
             } catch (err) {
-                statusDiv.textContent = "Connection error: " + err.message;
+                statusDiv.textContent = "Error: " + err.message;
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Activate Pinocchio Protocol (Live AI)";
             }
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!currentBlobUrl) return;
+            const a = document.createElement('a');
+            a.href = currentBlobUrl;
+            a.download = `EARTH-SOL-ANT-SAG-0001_Pinocchio_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         });
     </script>
 </body>
