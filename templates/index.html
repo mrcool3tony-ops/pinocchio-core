@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v5</title>
+    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v6</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; display: flex; justify-content: center; padding: 25px 15px; margin: 0; }
         .container { max-width: 720px; width: 100%; background: #161b22; padding: 26px; border-radius: 14px; border: 1px solid #30363d; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
@@ -49,7 +49,15 @@
 </head>
 <body>
     <div class="container">
-        <span class="badge">ANTIPOLO CORE NEXUS • HANDS-FREE AI v5</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+<span class="badge" style="margin:0;">ANTIPOLO CORE NEXUS • QR + VOICE TUNER v6</span>
+<button type="button" onclick="toggleQR()" style="background:#21262d;color:#7ee787;border:1px solid #30363d;padding:5px 12px;border-radius:20px;font-size:0.78rem;font-weight:bold;cursor:pointer;">📲 Share QR Code</button>
+</div>
+<div id="qrPanel" style="display:none;background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:16px;text-align:center;">
+<p style="margin:0 0 8px 0;font-size:0.85rem;color:#7ee787;font-weight:bold;">I-scan gamit ang Phone Camera para buksan ang Live App:</p>
+<img id="qrImg" style="background:#fff;padding:8px;border-radius:8px;width:160px;height:160px;">
+<p id="qrUrlText" style="margin:6px 0 0 0;font-size:0.78rem;color:#8b949e;"></p>
+</div>
         <h1>EARTH-SOL-ANT-SAG-0001</h1>
         <p class="sub">Amigo Pinocchio Core — Hands-Free 2-Way Voice & Branded Avatar Engine</p>
 
@@ -93,7 +101,11 @@
                 </label>
                 <span id="micStatus" style="font-size:0.75rem; color:#8b949e;">Mic Ready</span>
             </div>
-            <div id="chatLog" class="chat-log"></div>
+            <div style="display:flex;gap:14px;background:#161b22;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.8rem;color:#c9d1d9;flex-wrap:wrap;">
+<div style="flex:1;min-width:140px;display:flex;align-items:center;gap:8px;"><span>🎵 Pitch: <strong id="pitchVal">1.1</strong></span><input type="range" id="pitchRange" min="0.7" max="1.5" step="0.05" value="1.1" style="flex:1;" oninput="document.getElementById('pitchVal').textContent=this.value"></div>
+<div style="flex:1;min-width:140px;display:flex;align-items:center;gap:8px;"><span>⚡ Speed: <strong id="rateVal">1.0</strong></span><input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1.0" style="flex:1;" oninput="document.getElementById('rateVal').textContent=this.value"></div>
+</div>
+<div id="chatLog" class="chat-log"></div>
             <div class="chat-input-row">
                 <button type="button" id="micBtn" class="mic-btn" title="Start / Stop Mic" onclick="startMic()">🎙️</button>
                 <input type="text" id="chatInput" placeholder="Magsalita sa mic o mag-type dito..." onkeypress="if(event.key==='Enter') sendChat()">
@@ -122,7 +134,16 @@
         const handsFreeCheck = document.getElementById('handsFreeCheck');
         let currentBlobUrl = "";
 
-        function setPreset(text) {
+        function toggleQR() {
+    const p = document.getElementById('qrPanel');
+    if (p.style.display === 'block') { p.style.display = 'none'; return; }
+    const u = window.location.origin;
+    const h = "api.qrserver." + "com";
+    document.getElementById('qrImg').src = `https://${h}/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(u)}`;
+    document.getElementById('qrUrlText').textContent = u;
+    p.style.display = 'block';
+}
+function setPreset(text) {
             document.getElementById('promptInput').value = text;
         }
 
@@ -133,8 +154,8 @@
             const voices = window.speechSynthesis.getVoices();
             const femaleVoice = voices.find(v => /female|zira|samantha|google us english|aria/i.test(v.name)) || voices[0];
             if (femaleVoice) utterance.voice = femaleVoice;
-            utterance.pitch = 1.1;
-            utterance.rate = 1.02;
+            utterance.pitch = parseFloat(document.getElementById("pitchRange").value) || 1.1;
+            utterance.rate = parseFloat(document.getElementById("rateRange").value) || 1.0;
             utterance.onstart = () => {
                 outImg.classList.add('speaking-glow');
                 visualizer.classList.add('speaking');
