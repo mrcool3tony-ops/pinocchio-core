@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v3</title>
+    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core v4</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; display: flex; justify-content: center; padding: 25px 15px; margin: 0; }
         .container { max-width: 700px; width: 100%; background: #161b22; padding: 26px; border-radius: 14px; border: 1px solid #30363d; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
@@ -32,15 +32,17 @@
         .msg-user { color: #79c0ff; margin-bottom: 8px; text-align: right; }
         .chat-input-row { display: flex; gap: 8px; }
         .chat-input-row input { margin-bottom: 0; flex: 1; }
+        .mic-btn { padding: 10px 14px; background: #da3633; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .mic-listening { background: #f85149; box-shadow: 0 0 12px #f85149; }
         .send-btn { padding: 10px 18px; background: #238636; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
         .footer { margin-top: 22px; text-align: center; font-size: 0.8rem; color: #6e7681; border-top: 1px solid #21262d; padding-top: 14px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <span class="badge">ANTIPOLO CORE NEXUS • TALKING AI v3</span>
+        <span class="badge">ANTIPOLO CORE NEXUS • 2-WAY VOICE AI v4</span>
         <h1>EARTH-SOL-ANT-SAG-0001</h1>
-        <p class="sub">Amigo Pinocchio Core — Interactive Talking Avatar Engine</p>
+        <p class="sub">Amigo Pinocchio Core — Live Mic & Voice Avatar Engine</p>
 
         <form id="avatarForm">
             <label>1. Upload Avatar Image (Roblox / 3D / Character):</label>
@@ -54,7 +56,7 @@
             </div>
             <input type="text" id="promptInput" name="prompt" value="Beautiful young Filipina AI host wearing stylish futuristic cyberpunk jacket, Antipolo Core Nexus neon lighting, realistic portrait">
 
-            <button type="submit" id="submitBtn" class="btn">Activate Pinocchio Protocol + Voice AI</button>
+            <button type="submit" id="submitBtn" class="btn">Activate Pinocchio Protocol + 2-Way Voice</button>
         </form>
 
         <div id="status"></div>
@@ -73,12 +75,13 @@
 
         <div id="chatBox" class="chat-box">
             <div class="chat-header">
-                <span>🎙️ Kausapin si Pinocchio Avatar (Live Voice + Chat)</span>
-                <span style="font-size:0.75rem; color:#8b949e;">Audio: ON</span>
+                <span>🎙️ Kausapin si Pinocchio Avatar (Mic + Voice)</span>
+                <span id="micStatus" style="font-size:0.75rem; color:#8b949e;">Mic Ready</span>
             </div>
             <div id="chatLog" class="chat-log"></div>
             <div class="chat-input-row">
-                <input type="text" id="chatInput" placeholder="Mag-type ng message sa avatar (Tagalog o English)..." onkeypress="if(event.key==='Enter') sendChat()">
+                <button type="button" id="micBtn" class="mic-btn" title="Magsalita sa Mic" onclick="startMic()">🎙️</button>
+                <input type="text" id="chatInput" placeholder="Pindutin ang 🎙️ para magsalita o mag-type..." onkeypress="if(event.key==='Enter') sendChat()">
                 <button type="button" id="sendChatBtn" class="send-btn" onclick="sendChat()">Send</button>
             </div>
         </div>
@@ -87,7 +90,6 @@
             Powered by <strong>EARTH-SOL-ANT-SAG-0001</strong> • Built by Antonio Sagansay
         </div>
     </div>
-
     <script>
         const form = document.getElementById('avatarForm');
         const imageInput = document.getElementById('imageInput');
@@ -99,6 +101,8 @@
         const chatBox = document.getElementById('chatBox');
         const chatLog = document.getElementById('chatLog');
         const chatInput = document.getElementById('chatInput');
+        const micBtn = document.getElementById('micBtn');
+        const micStatus = document.getElementById('micStatus');
         let currentBlobUrl = "";
 
         function setPreset(text) {
@@ -117,6 +121,37 @@
             utterance.onstart = () => outImg.classList.add('speaking-glow');
             utterance.onend = () => outImg.classList.remove('speaking-glow');
             window.speechSynthesis.speak(utterance);
+        }
+
+        function startMic() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Gamitin ang Google Chrome o Microsoft Edge para sa Microphone Voice Input.");
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-PH';
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                micBtn.classList.add('mic-listening');
+                micStatus.textContent = "Listening... Magsalita ka na!";
+                micStatus.style.color = "#f85149";
+            };
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript;
+                chatInput.value = spokenText;
+                sendChat();
+            };
+            recognition.onerror = () => {
+                micStatus.textContent = "Mic Error - Try again";
+            };
+            recognition.onend = () => {
+                micBtn.classList.remove('mic-listening');
+                micStatus.textContent = "Mic Ready";
+                micStatus.style.color = "#8b949e";
+            };
+            recognition.start();
         }
 
         function appendMsg(sender, text, cls) {
@@ -139,14 +174,14 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             submitBtn.disabled = true;
-            submitBtn.textContent = "Activating Pinocchio Voice & Avatar...";
-            statusDiv.textContent = "Generating AI Portrait & Initializing Voice Core...";
+            submitBtn.textContent = "Activating Pinocchio 2-Way Voice...";
+            statusDiv.textContent = "Generating AI Portrait & Initializing Mic/Voice Core...";
 
             const userPrompt = document.getElementById('promptInput').value;
             const fullPrompt = encodeURIComponent(`Photorealistic human portrait transformation, ${userPrompt}, cinematic 8k photography, sharp focus, realistic eyes and skin`);
             const seed = Math.floor(Math.random() * 999999);
             const host = "image.pollinations." + "ai";
-            const aiUrl = `https://${host}/prompt/${fullPrompt}?width=768&height=768&seed={seed}&nologo=true`;
+            const aiUrl = `https://${host}/prompt/${fullPrompt}?width=768&height=768&seed=${seed}&nologo=true`;
 
             try {
                 const response = await fetch(aiUrl);
@@ -154,15 +189,14 @@
                 const blob = await response.blob();
                 currentBlobUrl = URL.createObjectURL(blob);
 
-
                 outImg.src = currentBlobUrl;
                 document.getElementById('outBox').style.display = 'block';
                 outImg.style.display = 'block';
                 downloadBtn.style.display = 'block';
                 chatBox.style.display = 'block';
-                statusDiv.textContent = "Pinocchio Protocol v3 Activated! Puwede mo na siyang kausapin sa baba.";
+                statusDiv.textContent = "Pinocchio Protocol v4 Activated! Pindutin ang 🎙️ Mic button para kausapin siya.";
 
-                const greeting = "Kumusta! I am the Amigo Pinocchio Avatar of EARTH-SOL-ANT-SAG-0001, powered by Antipolo Core Nexus. Ano ang pag-uusapan natin today?";
+                const greeting = "Kumusta! I am the Amigo Pinocchio Avatar of EARTH-SOL-ANT-SAG-0001. Pindutin mo lang ang mic button para mag-usap tayo!";
                 chatLog.innerHTML = "";
                 appendMsg("Pinocchio AI", greeting, "msg-ai");
                 speakText(greeting);
@@ -170,7 +204,7 @@
                 statusDiv.textContent = "Error: " + err.message;
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = "Activate Pinocchio Protocol + Voice AI";
+                submitBtn.textContent = "Activate Pinocchio Protocol + 2-Way Voice";
             }
         });
 
@@ -200,7 +234,7 @@
             if (!currentBlobUrl) return;
             const a = document.createElement('a');
             a.href = currentBlobUrl;
-            a.download = `EARTH-SOL-ANT-SAG-0001_Pinocchio_v3_${Date.now()}.png`;
+            a.download = `EARTH-SOL-ANT-SAG-0001_Pinocchio_v4_${Date.now()}.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
