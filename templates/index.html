@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EARTH-SOL-ANT-SAG-0001 | Amigo Pinocchio Core</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; display: flex; justify-content: center; padding: 40px 20px; }
+        .container { max-width: 600px; width: 100%; background: #161b22; padding: 30px; border-radius: 12px; border: 1px solid #30363d; }
+        h1 { font-size: 1.4rem; color: #58a6ff; margin-bottom: 5px; }
+        p.sub { color: #8b949e; font-size: 0.9rem; margin-top: 0; margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input[type="file"], input[type="text"] { width: 100%; padding: 10px; margin-bottom: 18px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #238636; color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        button:hover { background: #2ea043; }
+        #status { margin-top: 15px; font-size: 0.9rem; color: #79c0ff; }
+        .preview { display: flex; gap: 15px; margin-top: 20px; }
+        .preview div { flex: 1; text-align: center; }
+        .preview img { max-width: 100%; border-radius: 8px; border: 1px solid #30363d; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EARTH-SOL-ANT-SAG-0001</h1>
+        <p class="sub">Amigo Pinocchio Core — Alpha 5 & 6 Engine</p>
+
+        <form id="avatarForm">
+            <label>1. Piliin ang Avatar Image (Roblox / 3D / Sketch):</label>
+            <input type="file" id="imageInput" name="image" accept="image/*" required>
+
+            <label>2. Target Human Prompt:</label>
+            <input type="text" id="promptInput" name="prompt" value="Beautiful young Filipina lady, natural studio lighting, warm smile, realistic skin texture, high detail portrait">
+
+            <button type="submit">Activate Pinocchio Protocol (1-Click)</button>
+        </form>
+
+        <div id="status"></div>
+
+        <div class="preview">
+            <div>
+                <p id="origLabel" style="display:none;">Original Avatar</p>
+                <img id="origImg">
+            </div>
+            <div>
+                <p id="outLabel" style="display:none;">Human Output</p>
+                <img id="outImg">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('avatarForm');
+        const imageInput = document.getElementById('imageInput');
+        const origImg = document.getElementById('origImg');
+        const outImg = document.getElementById('outImg');
+        const statusDiv = document.getElementById('status');
+
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files[0];
+            if (file) {
+                origImg.src = URL.createObjectURL(file);
+                origImg.style.display = 'block';
+                document.getElementById('origLabel').style.display = 'block';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            statusDiv.textContent = "Pinocchio Protocol running... nagpo-process ang Alpha 5 & 6...";
+            const formData = new FormData(form);
+
+            try {
+                const res = await fetch('/transform-avatar', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    statusDiv.textContent = `${data.message} [${data.engine}]`;
+                    outImg.src = data.avatar_url + '?t=' + new Date().getTime();
+                    outImg.style.display = 'block';
+                    document.getElementById('outLabel').style.display = 'block';
+                } else {
+                    statusDiv.textContent = "Error: " + (data.detail || "May problema sa server.");
+                }
+            } catch (err) {
+                statusDiv.textContent = "Connection error: " + err.message;
+            }
+        });
+    </script>
+</body>
+</html>

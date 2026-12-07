@@ -1,0 +1,5 @@
+static/uploads/*
+static/output/*
+!static/uploads/.gitkeep
+!static/output/.gitkeep
+__pycache__/
